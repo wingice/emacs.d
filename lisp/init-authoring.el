@@ -99,9 +99,19 @@ Break reminders resume on their next scheduled tick when disabled."
     ;; Start the break before tracking or notification errors can interrupt it.
     (org-clock-out)
     (my-pomodoro--start-break-reminder)
-    (my-pomodoro-increment-today-count)
+    (condition-case err
+        (my-pomodoro-increment-today-count)
+      (error
+       (display-warning 'my-pomodoro
+                        (format "Could not update Pomodoro statistics: %s"
+                                (error-message-string err)))))
     (unless my-pomodoro-presentation-mode
-      (popup-notification "Congratulations!" "You Finished a Pomodoro Task!"))))
+      (condition-case err
+          (popup-notification "Congratulations!" "You Finished a Pomodoro Task!")
+        (error
+         (display-warning 'my-pomodoro
+                          (format "Could not send Pomodoro notification: %s"
+                                  (error-message-string err))))))))
 
 (use-package org
   :defer t
@@ -250,7 +260,7 @@ Break reminders resume on their next scheduled tick when disabled."
         (my-pomodoro-presentation-mode -1)))))
 
 (ert-deftest my-pomodoro-finish-preserves-break-on-side-effect-error ()
-  "Tracking and notification failures must not leave the task clocked in."
+  "Optional failures must preserve clock-out, reminders, and later done hooks."
   (dolist (failure '(tracking notification))
     (let ((org-clock-marker (make-marker))
           (org-clock-hd-marker (make-marker))
@@ -263,7 +273,8 @@ Break reminders resume on their next scheduled tick when disabled."
           (org-clock-persist nil)
           (org-clock-out-remove-zero-time-clocks t)
           (my-pomodoro-presentation-mode nil)
-          (my-pomodoro-break-reminder-timer nil))
+          (my-pomodoro-break-reminder-timer nil)
+          warnings notified later-hook-ran)
       (unwind-protect
           (with-temp-buffer
             (org-mode)
@@ -276,8 +287,18 @@ Break reminders resume on their next scheduled tick when disabled."
                            (signal 'file-error '("Tracking file unavailable")))))
                       ((symbol-function 'popup-notification)
                        (lambda (&rest _)
-                         (signal 'file-error '("Notification unavailable")))))
-              (should-error (my-pomodoro--finish) :type 'file-error))
+                         (setq notified t)
+                         (when (eq failure 'notification)
+                           (signal 'file-error '("Notification unavailable")))))
+                      ((symbol-function 'display-warning)
+                       (lambda (&rest args) (push args warnings))))
+              (let ((org-timer-done-hook
+                     (list #'my-pomodoro--finish
+                           (lambda () (setq later-hook-ran t)))))
+                (run-hooks 'org-timer-done-hook)))
+            (should notified)
+            (should later-hook-ran)
+            (should (= (length warnings) 1))
             (should-not (org-clocking-p))
             (should (memq my-pomodoro-break-reminder-timer timer-list)))
         (my-pomodoro--cancel-break-reminder)
