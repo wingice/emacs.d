@@ -51,6 +51,12 @@
     (interactive)
     (popup-notification "test-mac-notification" "Hello World!"))
 
+  ;; Setup: allow the requesting app in System Settings > Privacy & Security >
+  ;; Accessibility, and allow System Events when macOS asks for Automation access.
+  ;; If Automation was denied, run in Terminal:
+  ;;   tccutil reset AppleEvents org.gnu.Emacs
+  ;; This resets all Emacs Automation approvals; quit/reopen Emacs, then retry
+  ;; and approve the prompt. No reset is needed when locking already works.
   (defun lock-screen ()
     "Lock the screen immediately (macOS): sends ⌃⌘Q."
     (interactive)
