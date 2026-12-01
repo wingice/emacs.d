@@ -71,10 +71,15 @@
                  status (string-trim (buffer-string)))))))
 
   (defun my-pomodoro--lock-screen-unless-presenting ()
-    "Lock on countdown completion unless presentation mode is enabled."
+    "Allow five seconds to read the completion alert before locking."
     ;; macOS configuration loads before the presentation mode is defined.
     (unless (bound-and-true-p my-pomodoro-presentation-mode)
-      (lock-screen)))
+      (run-at-time
+       5 nil
+       (lambda ()
+         (unless (or (bound-and-true-p my-pomodoro-presentation-mode)
+                     (and (fboundp 'org-clocking-p) (org-clocking-p)))
+           (lock-screen))))))
 
   ;; Remove the old unconditional hook when reloading a running session.
   (remove-hook 'org-timer-done-hook #'lock-screen)
