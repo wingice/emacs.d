@@ -82,6 +82,21 @@ Break reminders resume on their next scheduled tick when disabled."
   (setq my-pomodoro-break-reminder-timer
         (run-at-time (* 5 60) 60 #'my-pomodoro--remind-to-clock-in)))
 
+(defun my-pomodoro--lock-screen-unless-presenting ()
+  "Allow five seconds to read the completion alert before locking."
+  (unless my-pomodoro-presentation-mode
+    (run-at-time
+     5 nil
+     (lambda ()
+       (unless (or my-pomodoro-presentation-mode
+                   (and (fboundp 'org-clocking-p) (org-clocking-p)))
+         (lock-screen))))))
+
+;; Register before Org loads: its completion handler is prepended later,
+;; ensuring clock-out and notification happen before the lock is scheduled.
+(remove-hook 'org-timer-done-hook #'lock-screen)
+(add-hook 'org-timer-done-hook #'my-pomodoro--lock-screen-unless-presenting)
+
 (defun my-pomodoro--clock-in ()
   "Cancel break reminders and start the task's work countdown."
   (my-pomodoro--cancel-break-reminder)

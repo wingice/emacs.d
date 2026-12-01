@@ -18,6 +18,25 @@
 (setq shell-file-name "bash")
 (setq shell-command-switch "-c")
 
+  ;; Requires systemd-logind and a desktop/locker handling its lock signal.
+  ;; Run Emacs inside the desktop session with XDG_SESSION_ID set.
+  (defun lock-screen ()
+    "Request locking of the current Linux desktop session."
+    (interactive)
+    (let ((session (getenv "XDG_SESSION_ID")))
+      (unless (and session (not (string-empty-p session)))
+        (user-error "XDG_SESSION_ID is unset; run Emacs inside the desktop session"))
+      (with-temp-buffer
+        (let ((status (call-process "loginctl" nil t nil "lock-session" session)))
+          (unless (eq status 0)
+            (error "Screen lock failed (%s): %s"
+                   status (string-trim (buffer-string))))))))
+
+  (defun popup-notification (title msg)
+    "Display TITLE and MSG through the desktop notification service."
+    (require 'notifications)
+    (notifications-notify :title title :body msg :app-name "Emacs"))
+
   ;; (require 'ibus)
   ;; (add-hook 'after-init-hook 'ibus-mode-on)
 )

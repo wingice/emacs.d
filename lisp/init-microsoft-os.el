@@ -26,6 +26,27 @@
   ;;  (setq pdf-info-epdfinfo-program "C:/Tools/msys64/mingw64/bin/epdfinfo.exe")
 
 
+  ;; Uses the interactive Windows desktop; no extra module or elevation needed.
+  (defun lock-screen ()
+    "Lock the current Windows session immediately."
+    (interactive)
+    (with-temp-buffer
+      (let ((status
+             (call-process
+              "powershell.exe" nil t nil "-NoProfile" "-NonInteractive" "-Command"
+              (concat
+               "$ErrorActionPreference = 'Stop'; "
+               "Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; "
+               "public static class OrgSessionLock { "
+               "[DllImport(\"user32.dll\", SetLastError = true)] "
+               "[return: MarshalAs(UnmanagedType.Bool)] "
+               "public static extern bool LockWorkStation(); }'; "
+               "if (-not [OrgSessionLock]::LockWorkStation()) { "
+               "throw (New-Object System.ComponentModel.Win32Exception) }"))))
+        (unless (eq status 0)
+          (error "Screen lock failed (%s): %s"
+                 status (string-trim (buffer-string)))))))
+
   (defun stretchly-start()
       (interactive)
     (start-process "Reminder" nil

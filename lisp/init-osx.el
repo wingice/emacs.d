@@ -70,20 +70,6 @@
           (error "Screen lock failed (%s): %s"
                  status (string-trim (buffer-string)))))))
 
-  (defun my-pomodoro--lock-screen-unless-presenting ()
-    "Allow five seconds to read the completion alert before locking."
-    ;; macOS configuration loads before the presentation mode is defined.
-    (unless (bound-and-true-p my-pomodoro-presentation-mode)
-      (run-at-time
-       5 nil
-       (lambda ()
-         (unless (or (bound-and-true-p my-pomodoro-presentation-mode)
-                     (and (fboundp 'org-clocking-p) (org-clocking-p)))
-           (lock-screen))))))
-
-  ;; Remove the old unconditional hook when reloading a running session.
-  (remove-hook 'org-timer-done-hook #'lock-screen)
-  (add-hook 'org-timer-done-hook #'my-pomodoro--lock-screen-unless-presenting)
 
   (global-set-key (kbd "s-p") 'consult-projectile)
 
