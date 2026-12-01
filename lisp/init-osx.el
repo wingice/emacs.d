@@ -54,8 +54,15 @@
   (defun lock-screen ()
     "Lock the screen immediately (macOS): sends ⌃⌘Q."
     (interactive)
-    (ns-do-applescript
-     "tell application \"System Events\" to keystroke \"q\" using {control down, command down}"))
+    ;; The signed Emacs binary may lack the Apple Events entitlement.
+    (with-temp-buffer
+      (let ((status
+             (call-process
+              "/usr/bin/osascript" nil t nil "-e"
+              "tell application \"System Events\" to keystroke \"q\" using {control down, command down}")))
+        (unless (eq status 0)
+          (error "Screen lock failed (%s): %s"
+                 status (string-trim (buffer-string)))))))
 
   (defun my-pomodoro--lock-screen-unless-presenting ()
     "Lock on countdown completion unless presentation mode is enabled."

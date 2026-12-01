@@ -37,6 +37,7 @@ Pomodoro workflow
 ---------------------
 - Clocking into an Org task starts the work countdown: 25 minutes by default, or the task's Effort duration when set (existing Org behavior).
 - When it finishes, the task clocks out and the daily Pomodoro count increases. On macOS, the existing notification and screen lock remain enabled unless presentation mode is on.
+- Screen locking invokes `/usr/bin/osascript` to send Control–Command–Q through System Events, avoiding embedded AppleScript entitlement failures in some Emacs builds. macOS must allow Accessibility and Automation for the requesting process; command failures include the script's diagnostic output.
 - The completion handler clocks out and schedules break reminders before updating statistics or sending its notification. Statistics and completion-notification failures produce warnings independently, so they do not prevent each other, break reminders, or the subsequent screen-lock hook. Standalone countdowns without an active task do not count as completed Pomodoros or start break reminders.
 - After a 5-minute break, a notification titled `Pomodoro break is over` asks you to clock in. It repeats every minute until you clock into any task, which cancels the reminders and starts a fresh work countdown.
 - Break reminders use `popup-notification`: on macOS, a native notification with the Glass sound. macOS notification settings and Focus mode can silence alerts. Reminders do not lock the screen or automatically clock in.
