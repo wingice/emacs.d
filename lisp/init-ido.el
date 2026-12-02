@@ -1,5 +1,6 @@
 ;;; init-ido.el --- Completion and consult config  -*- lexical-binding: t; -*-
 
+  (setq recentf-save-file (expand-file-name "recentf.eld" emacs-tmp-dir))
 ;; The `consult' package provides lots of commands that are enhanced
 ;; variants of basic, built-in functionality.  One of the headline
 ;; features of `consult' is its preview facility, where it shows in

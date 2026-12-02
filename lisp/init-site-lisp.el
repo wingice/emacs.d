@@ -20,6 +20,20 @@ Portable across Windows, macOS, and Linux."
   ;; Emacs's server-ensure-safe-dir refuses dirs accessible to others.
   (set-file-modes dir #o700))
 
+;; Keep generated grammar libraries with other runtime data.
+(add-to-list 'treesit-extra-load-path
+             (expand-file-name "tree-sitter/" emacs-tmp-dir))
+(make-directory (car treesit-extra-load-path) t)
+
+(defun my-treesit-install-directory (args)
+  "Default grammar installation ARGS to the runtime grammar directory."
+  (list (car args)
+        (or (cadr args) (expand-file-name "tree-sitter/" emacs-tmp-dir))))
+
+(with-eval-after-load 'treesit
+  (advice-add 'treesit-install-language-grammar :filter-args
+              #'my-treesit-install-directory))
+
 (setq server-socket-dir emacs-tmp-dir)
 (setq server-auth-dir emacs-tmp-dir)
 (cond

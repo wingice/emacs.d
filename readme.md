@@ -32,6 +32,7 @@ Notes
 - On macOS, Dired uses GNU `gls` if installed, otherwise Emacs's `ls-lisp` (BSD `ls` cannot handle `--dired`). Restart Emacs after changing this configuration so existing Dired buffers do not retain the old setup.
 - Projectile's mode line shows `P[project-name]`, without the project type; its format is configured in `lisp/init-cpp.el`.
 - File settings live in `lisp/init-files.el`. Unmodified buffers reload automatically after external changes; conflicting unsaved edits recommend `M-x save-conflict-as`, which prefills a timestamped sibling filename. Press Enter to save, or edit the name. Restart Emacs to apply.
+- Recent-file history lives in `tmp/recentf.eld`; compiled tree-sitter grammars live in `tmp/tree-sitter/`. Grammar loading and default installations use this directory; explicitly supplied installation directories are respected. Keep `tmp/` to preserve history and grammars; deleting it requires reinstalling grammars.
 
 Pomodoro workflow
 ---------------------
