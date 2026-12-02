@@ -31,6 +31,9 @@ Portable across Windows, macOS, and Linux."
         (or (cadr args) (expand-file-name "tree-sitter/" emacs-tmp-dir))))
 
 (with-eval-after-load 'treesit
+  ;; The interactive command takes its default from directory history.
+  (add-to-list 'treesit--install-language-grammar-out-dir-history
+               (expand-file-name "tree-sitter/" emacs-tmp-dir))
   (advice-add 'treesit-install-language-grammar :filter-args
               #'my-treesit-install-directory))
 

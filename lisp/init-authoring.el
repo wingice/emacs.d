@@ -235,6 +235,7 @@ Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
   "Presentation mode silences even countdowns started before enabling it."
   (require 'org-timer)
   (let ((org-timer-start-time nil)
+        (org-clock-marker (make-marker))
         (org-timer-pause-time nil)
         (org-timer-countdown-timer nil)
         (org-timer-countdown-timer-title nil)
