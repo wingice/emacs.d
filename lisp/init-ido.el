@@ -1,6 +1,11 @@
 ;;; init-ido.el --- Completion and consult config  -*- lexical-binding: t; -*-
 
+;; Track recently visited files and restore the list on startup.
+(use-package recentf
+  :init
   (setq recentf-save-file (expand-file-name "recentf.eld" emacs-tmp-dir))
+  (recentf-mode 1))
+
 ;; The `consult' package provides lots of commands that are enhanced
 ;; variants of basic, built-in functionality.  One of the headline
 ;; features of `consult' is its preview facility, where it shows in
@@ -11,7 +16,9 @@
 
 (use-package consult
   :ensure t
-  :bind (;; A recursive grep
+  :bind (;; Recent files; replaces find-file-read-only on this key.
+         ("C-x C-r" . consult-recent-file)
+         ;; A recursive grep
          ("M-s M-g" . consult-grep)
          ;; Search for files names recursively
          ("M-s M-f" . consult-find)
