@@ -48,12 +48,14 @@ Break reminders resume on their next scheduled tick when disabled."
   :lighter " Present")
 
 (defun my-pomodoro--quiet-countdown-notification (notify &rest args)
-  "Call NOTIFY with ARGS unless a countdown expires while presenting."
-  ;; Emacs records the timer identity before invoking its callback.  Org
-  ;; notifies before running its done hook, so guarding that hook is too late.
-  (unless (and my-pomodoro-presentation-mode
-               (timerp org-timer-countdown-timer)
-               (eq timer-event-last org-timer-countdown-timer))
+  "Call NOTIFY with ARGS unless this countdown's alert is suppressed.
+Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
+  ;; Org notifies before its done hook clocks out, so check the active clock
+  ;; here.  Standalone countdowns and unrelated Org alerts keep their alerts.
+  (unless (and (timerp org-timer-countdown-timer)
+               (eq timer-event-last org-timer-countdown-timer)
+               (or my-pomodoro-presentation-mode
+                   (and (fboundp 'org-clocking-p) (org-clocking-p))))
     (apply notify args)))
 
 (with-eval-after-load 'org-timer
@@ -275,8 +277,9 @@ Break reminders resume on their next scheduled tick when disabled."
         (my-pomodoro-presentation-mode -1)))))
 
 (ert-deftest my-pomodoro-finish-preserves-break-on-side-effect-error ()
-  "Optional failures must preserve clock-out, reminders, and later done hooks."
-  (dolist (failure '(tracking notification))
+  "Timer completion sends one alert and preserves breaks on optional errors."
+  (require 'org-timer)
+  (dolist (failure '(nil tracking notification))
     (let ((org-clock-marker (make-marker))
           (org-clock-hd-marker (make-marker))
           (org-clock-history nil)
@@ -288,6 +291,18 @@ Break reminders resume on their next scheduled tick when disabled."
           (org-clock-persist nil)
           (org-clock-out-remove-zero-time-clocks t)
           (my-pomodoro-presentation-mode nil)
+          (org-timer-start-time nil)
+          (org-timer-pause-time nil)
+          (org-timer-countdown-timer nil)
+          (org-timer-countdown-timer-title nil)
+          (org-timer-display nil)
+          (org-timer-mode-line-timer nil)
+          (org-timer-mode-line-string nil)
+          (org-timer-set-hook nil)
+          (org-timer-stop-hook nil)
+          (timer-event-last nil)
+          (timer-event-last-1 nil)
+          (timer-event-last-2 nil)
           (my-pomodoro-break-reminder-timer nil)
           warnings notified later-hook-ran)
       (unwind-protect
@@ -302,21 +317,28 @@ Break reminders resume on their next scheduled tick when disabled."
                            (signal 'file-error '("Tracking file unavailable")))))
                       ((symbol-function 'popup-notification)
                        (lambda (&rest _)
-                         (setq notified t)
+                         (push 'pomodoro notified)
                          (when (eq failure 'notification)
                            (signal 'file-error '("Notification unavailable")))))
+                      ((symbol-function 'org-show-notification)
+                       (lambda (&rest _) (push 'org notified)))
+                      ((symbol-function 'org-clock-play-sound)
+                       (lambda (&rest _) (push 'org-sound notified)))
                       ((symbol-function 'display-warning)
                        (lambda (&rest args) (push args warnings))))
               (let ((org-timer-done-hook
                      (list #'my-pomodoro--finish
                            (lambda () (setq later-hook-ran t)))))
-                (run-hooks 'org-timer-done-hook)))
-            (should notified)
+                (org-timer-set-timer 60)
+                (timer-event-handler org-timer-countdown-timer)))
+            (should (equal notified '(pomodoro)))
             (should later-hook-ran)
-            (should (= (length warnings) 1))
+            (should (= (length warnings) (if failure 1 0)))
             (should-not (org-clocking-p))
             (should (memq my-pomodoro-break-reminder-timer timer-list)))
         (my-pomodoro--cancel-break-reminder)
+        (when org-timer-start-time
+          (org-timer-stop))
         (when (org-clocking-p)
           (org-clock-out))))))
 
