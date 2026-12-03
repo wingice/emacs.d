@@ -52,8 +52,10 @@ Break reminders resume on their next scheduled tick when disabled."
 Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
   ;; Org notifies before its done hook clocks out, so check the active clock
   ;; here.  Standalone countdowns and unrelated Org alerts keep their alerts.
+  ;; Use the countdown target time instead of `timer-event-last' (unreliable
+  ;; under native-compiled org-timer).
   (unless (and (timerp org-timer-countdown-timer)
-               (eq timer-event-last org-timer-countdown-timer)
+               (and org-timer-start-time (not (time-less-p nil org-timer-start-time)))
                (or my-pomodoro-presentation-mode
                    (and (fboundp 'org-clocking-p) (org-clocking-p))))
     (apply notify args)))
@@ -263,6 +265,8 @@ Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
             (should (equal notifications '("Unrelated Org alert")))
             (should (equal sounds '(other-sound)))
             (setq notifications nil sounds nil)
+            ;; Warp past the countdown target so the suppression check fires.
+            (setq org-timer-start-time (time-subtract nil 1))
             (timer-event-handler org-timer-countdown-timer)
             (should-not notifications)
             (should-not sounds)
@@ -331,6 +335,7 @@ Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
                      (list #'my-pomodoro--finish
                            (lambda () (setq later-hook-ran t)))))
                 (org-timer-set-timer 60)
+                (setq org-timer-start-time (time-subtract nil 1))
                 (timer-event-handler org-timer-countdown-timer)))
             (should (equal notified '(pomodoro)))
             (should later-hook-ran)

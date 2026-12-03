@@ -1,6 +1,7 @@
 ;;; init-files.el --- File reload and conflict-saving behavior -*- lexical-binding: t; -*-
 
 (require 'autorevert)
+(require 'diff)
 
 ;; Storage paths are initialized by init-site-lisp before this module loads.
 (setq backup-directory-alist
@@ -50,19 +51,77 @@
                                           nil nil (file-name-nondirectory suggestion))))
         (write-file destination t)))))
 
+(defvar-local my-file-conflict--warned-revision nil
+  "Visited and disk timestamps for the last reported conflict.")
+
+(defun my-file-conflict--show-diff (&optional _filename output)
+  "Show disk versus buffer contents without selecting the diff window.
+Used before Emacs's supersession prompt and by the conflict reminder.
+OUTPUT, when non-nil, is the conflict buffer to refresh."
+  (with-current-buffer (or (buffer-base-buffer) (current-buffer))
+    (when (and buffer-file-name (not (file-remote-p buffer-file-name)))
+      (let ((source (current-buffer))
+            (file buffer-file-name)
+            (diff-entire-buffers t)
+            (output (or output (get-buffer-create
+                               (format "*File conflict: %s*" (buffer-name))))))
+        (condition-case err
+            (progn
+              (unless (file-readable-p file)
+                (error "Disk file is missing or unreadable: %s" file))
+              ;; Check before diff creates its temporary buffer snapshot.
+              (unless (executable-find diff-command)
+                (error "Diff executable is unavailable: %s" diff-command))
+              (diff-no-select file source "-u" t output))
+          (error
+           (with-current-buffer output
+             (let ((inhibit-read-only t))
+               (erase-buffer)
+               (insert (format "Diff unavailable: %s\n"
+                               (error-message-string err))))
+             (special-mode))))
+        (with-current-buffer output
+          (let ((inhibit-read-only t))
+            (goto-char (point-min))
+            (insert (format "Disk (-): %s\nBuffer (+): %s\nComparison: disk versus current buffer, not last-saved contents.\n\n"
+                            file (buffer-name source))))
+          (setq-local revert-buffer-function
+                      (lambda (_ignore-auto _noconfirm)
+                        (unless (buffer-live-p source)
+                          (user-error "The source buffer no longer exists"))
+                        (with-current-buffer source
+                          (my-file-conflict--show-diff nil output))))
+          (setq buffer-read-only t)
+          (set-buffer-modified-p nil)
+          (goto-char (point-min)))
+        (save-selected-window
+          (display-buffer output
+                          '((display-buffer-pop-up-window)
+                            (inhibit-same-window . t))))))))
+
 (defun my-file-conflict--check-current ()
-  "Recommend saving separately when the selected buffer conflicts with disk."
+  "Recommend saving separately once per conflicting disk revision."
   (let ((selected (window-buffer (selected-window))))
     (when (and (not (active-minibuffer-window))
                (eq (current-buffer) (or (buffer-base-buffer selected) selected))
                buffer-file-name
-               (buffer-modified-p)
-               (not (file-remote-p buffer-file-name))
-               (not (verify-visited-file-modtime (current-buffer))))
-      (message "File changed on disk. Save your edits with M-x save-conflict-as."))))
+               (not (file-remote-p buffer-file-name)))
+      (if (or (not (buffer-modified-p))
+              (verify-visited-file-modtime (current-buffer)))
+          (setq my-file-conflict--warned-revision nil)
+        (let ((revision
+               (list buffer-file-name (visited-file-modtime)
+                     (file-attribute-modification-time
+                      (file-attributes buffer-file-name)))))
+          (unless (equal revision my-file-conflict--warned-revision)
+            (setq my-file-conflict--warned-revision revision)
+            (my-file-conflict--show-diff)
+            (message "File changed on disk. Review the diff; save your edits with M-x save-conflict-as.")))))))
 
 ;; Reuse both polling and file-notification dispatch; do not replace reload logic.
 (advice-add 'auto-revert-handler :after #'my-file-conflict--check-current)
+;; Preserve all native prompt choices; displaying a diff never accepts a conflict.
+(advice-add 'ask-user-about-supersession-threat :before #'my-file-conflict--show-diff)
 (global-auto-revert-mode 1)
 
 (provide 'init-files)
