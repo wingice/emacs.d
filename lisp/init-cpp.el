@@ -22,8 +22,8 @@
   (setq projectile-indexing-method 'alien)
   (setq projectile-require-project-root t)
   (add-to-list 'projectile-globally-ignored-directories "node_modules")
-  (add-to-list 'projectile-globally-ignored-directories "\.git")
-  (add-to-list 'projectile-globally-ignored-directories "\'qunit/reports/*\'")
+  (add-to-list 'projectile-globally-ignored-directories ".git")
+  (add-to-list 'projectile-globally-ignored-directories "qunit/reports")
   (add-to-list 'projectile-globally-ignored-directories "scoop")
   (setq projectile-generic-command "fd . -0")
   (setq projectile-ignored-projects '("~/" "c:/windows" "c:/" "~/scoop"))
@@ -96,11 +96,10 @@
 
 (defun use-tab-width4()
   (interactive)
-  (setq tab-width 4)
-  (make-local-variable 'js-indent-level)
-  (setq indent-tabs-mode t)
-  (setq json-mode-indent-level 4)
-  (setq js-indent-level 4))
+  (setq-local tab-width 4)
+  (setq-local indent-tabs-mode t)
+  (setq-local json-mode-indent-level 4)
+  (setq-local js-indent-level 4))
 
 (setq-default js2-basic-offset 4
               js-indent-level 4)

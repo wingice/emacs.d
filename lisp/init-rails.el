@@ -18,7 +18,6 @@
   :after projectile
   :commands (projectile-rails-mode projectile-rails-command-map)
   :hook ((ruby-mode . projectile-rails-mode)
-         (enh-ruby-mode . projectile-rails-mode)
          (web-mode . projectile-rails-mode))
   :custom
   (projectile-rails-add-keywords nil)
@@ -47,7 +46,7 @@
 (defun update-rails-ctags ()
   "Update rails project tags."
   (interactive)
-  (let ((default-directory (or (rinari-root) default-directory)))
+  (let ((default-directory (or (projectile-project-root) default-directory)))
     (shell-command "ripper-tags -R -e -f TAGS")))
 
 (use-package yaml-mode

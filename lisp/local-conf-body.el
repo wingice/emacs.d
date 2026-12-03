@@ -14,22 +14,15 @@
   (setq org-directory (home-path "OneDrive - SAP SE/Apps/orgfiles"))
   (setq org-roam-directory "c:/workspace/github/knowledge-n-tools/notes/"))
 
-(when (or (string= (system-name) "w-PF44DJL0")          ;;<--T15g2
-          (string= (system-name) "W-8CC3372YJW"))        ;;<--HPG800
-  ;;(set-frame-font "Fira Code-12")
-  )
-
-(when (string= (system-name) "w-PF44DJL0")              ;;<--T15g2
-  ;;  (set-frame-font "Fira Code-11")
-  ;;  (text-scale-decrease 1)
-  )
-
 ;;
 ;; Create a desktop shortcut to trigger stretchly long break
 ;; Target: ~/scoop/shims/stretchly.exe long
 
 ;;--- Linux/MacOS ---
-(when (or (eq system-type 'darwin)
-          (eq system-type 'gnu/linux))
+(when (eq system-type 'darwin)
   (setq org-roam-directory "~/workspace/github/knowledge-n-tools/notes/")
   (setq org-directory "~/Library/CloudStorage/OneDrive-SAPSE/Apps/orgfiles"))
+
+(when (eq system-type 'gnu/linux)
+  (setq org-roam-directory "~/workspace/github/knowledge-n-tools/notes/")
+  (setq org-directory "~/orgfiles"))

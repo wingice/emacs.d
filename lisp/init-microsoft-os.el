@@ -2,29 +2,22 @@
 
 (when (eq system-type 'windows-nt)
   ;; Enable UTF-8 support for Chinese filenames and content
-  (prefer-coding-system 'utf-8)
-  (set-default-coding-systems 'utf-8)
-  (set-terminal-coding-system 'utf-8)
-  (set-keyboard-coding-system 'utf-8)
   (setq default-file-name-coding-system 'utf-8)
-  (setq locale-coding-system 'utf-8)
 
   ;; Font configuration
-  (set-frame-font "Fira Code Retina-10.5")
-  (set-fontset-font (frame-parameter nil 'font)
-		    'han '("Microsoft YaHei" . "unicode-bmp"))
-  ;; Single unicode fallback for symbols/emoji/box-drawing
-  (set-fontset-font (frame-parameter nil 'font)
-		    'unicode '("Segoe UI Symbol" . "unicode-bmp") nil 'append)
+  (when (display-graphic-p)
+    (set-frame-font "Fira Code Retina-10.5")
+    (set-fontset-font (frame-parameter nil 'font)
+		      'han '("Microsoft YaHei" . "unicode-bmp"))
+    ;; Single unicode fallback for symbols/emoji/box-drawing
+    (set-fontset-font (frame-parameter nil 'font)
+		      'unicode '("Segoe UI Symbol" . "unicode-bmp") nil 'append))
 
   ;; Set locale for time display
   (setq system-time-locale "C")
 
   ;; Window size configuration
   (when window-system (set-frame-size (selected-frame) 132 36))
-
-  ;;  (setq pdf-info-epdfinfo-program "C:/Tools/msys64/mingw64/bin/epdfinfo.exe")
-
 
   ;; Uses the interactive Windows desktop; no extra module or elevation needed.
   (defun lock-screen ()
@@ -53,9 +46,13 @@
                    (home-path "scoop/apps/stretchly/current/Stretchly.exe")
                    "long" "-w" "25m"))
 
-  (defun powershell-toast(msg)    ;;Requirement: Install-Module -Name BurntToast   [@Powershell Administrator mode]
-    (interactive)
-    (start-process "remind"  nil "powershell.exe" "-Command" "New-BurntToastNotification" (concat "-Text GTD," "\"" msg "\"")))
+  (defun powershell-toast (msg)
+    "Show a BurntToast notification with MSG.
+Requires: Install-Module -Name BurntToast  (PowerShell Administrator mode)."
+    (let ((safe-msg (replace-regexp-in-string "'" "''" msg)))
+      (start-process "remind" nil "powershell.exe" "-Command"
+                     "New-BurntToastNotification"
+                     (format "-Text GTD,'%s'" safe-msg))))
 
   (defun toast-test()
     (interactive)
@@ -68,13 +65,13 @@
     (select-frame-set-input-focus (selected-frame))
     (powershell-toast appt-msg))
 
-  (defun popup-notification(title msg)
-    (interactive)
-    (powershell-toast msg)
-    ;;(stretchly-start)
-  )
+  (defun popup-notification (title msg)
+    (let ((safe-title (replace-regexp-in-string "'" "''" title))
+          (safe-msg (replace-regexp-in-string "'" "''" msg)))
+      (start-process "remind" nil "powershell.exe" "-Command"
+                     "New-BurntToastNotification"
+                     (format "-Text '%s','%s'" safe-title safe-msg))))
 
-;;   (setq projectile-enable-caching t)
    (setq default-directory "c:\\workspace")
 
    (use-package ghostel
@@ -103,6 +100,5 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
 
      (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
      (add-to-list 'project-switch-commands '(ghostel-project-list-buffers "Ghostel buffers") t)
-     (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
-)
+     (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer))))
 (provide 'init-microsoft-os)

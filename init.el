@@ -20,7 +20,7 @@
 (setq use-package-verbose t)
 
 (setq custom-file "~/.emacs.d/custom.el")
-(load custom-file)
+(load custom-file 'noerror)
 
 ;;----------------------------------------------------------------------------
 ;; Load configs for specific features and modes

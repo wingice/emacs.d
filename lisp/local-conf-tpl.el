@@ -2,11 +2,9 @@
 
 (let ((personal-settings "~/.emacs.d/lisp/local-conf-body.el"))
  (when (file-exists-p personal-settings)
-   (load-file personal-settings))
-)
+   (load-file personal-settings)))
 
 (setq org-default-notes-file (concat org-directory "/remember.org"))
-(setq remember-data-file org-default-notes-file)
 (setq org-agenda-files
       (seq-filter #'file-exists-p
                   (list (concat org-directory "/planning.org")
@@ -14,8 +12,6 @@
                         (concat org-directory "/tracking2027.org")
                         (mobile-gtd-tmp-file)
                         (concat org-directory "/remember.org"))))
-
-(setq org-roam-index-file (concat org-roam-directory "/NoteIndex.org"))
 
 (defun li-general-note-file ()
     (interactive)

@@ -5,7 +5,7 @@
 (defconst emacs-tmp-dir (concat emacs-dir "tmp/") "cache file directory.")
 (defconst emacs-cache-dir (concat emacs-dir "tmp/cache/") "cache file directory.")
 (defconst emacs-backup-dir (concat emacs-dir "tmp/backup/") "directory to backup files.")
-(defconst emacs-autosave-dir (concat emacs-dir "tmp/autosave/") "directory to backup files.")
+(defconst emacs-autosave-dir (concat emacs-dir "tmp/autosave/") "Directory for auto-save files.")
 
 (defun home-path (relative-path)
   "Expand RELATIVE-PATH under the user's home directory.
@@ -70,9 +70,6 @@ Portable across Windows, macOS, and Linux."
   (interactive)
   (package-quickstart-refresh)
   (message "Refreshed package quickstart cache"))
-
-;;(setq bookmark-default-file (concat emacs-dir "tmp/bookmarks")
-;;      bookmark-save-flag nil)
 
 ;; overrride the default function....
 (defun emacs-session-filename (SESSION-ID)

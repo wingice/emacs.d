@@ -28,13 +28,12 @@
   (change-file-to-writable)
   (revert-buffer nil t))
 
-(defun change-file-to-writable()
+(defun change-file-to-writable ()
+  "Make the current file writable."
+  (interactive)
   (let ((file (buffer-file-name)))
-    (cond ((eq system-type 'windows-nt)
-           (shell-command-to-string (concat "attrib -R " file)))
-          ((memq system-type '(gnu/linux darwin))
-           (shell-command-to-string (concat "chmod u+w " file)))
-          (t (message "file permission change not handled for OS %s" system-type)))))
+    (when file
+      (set-file-modes file (logior (file-modes file) #o200)))))
 
 (defun save-conflict-as ()
   "Save to a suggested timestamped filename; skip non-file buffers."

@@ -1,27 +1,8 @@
 ;;; init-osx.el --- macOS specific config  -*- lexical-binding: t; -*-
 
-;;(when *is-a-mac*
-;;  (setq mac-command-modifier 'meta)
-;;  (setq mac-option-modifier 'none)
-;;  (setq default-input-method "MacOSX")
-;;  ;; Make mouse wheel / trackpad scrolling less jerky
-;;  (setq mouse-wheel-scroll-amount '(0.001))
-;;  (when *is-cocoa-emacs*
-;;    ;; Woohoo!!
-;;    (global-set-key (kbd "M-`") 'ns-next-frame)
-;;    (global-set-key (kbd "M-h") 'ns-do-hide-emacs)
-;;    (eval-after-load 'nxml-mode
-;;      '(define-key nxml-mode-map (kbd "M-h") nil))
-;;    (global-set-key (kbd "M-ˍ") 'ns-do-hide-others) ;; what describe-key reports for cmd-option-h
-;;    (global-set-key (kbd "M-c") 'ns-copy-including-secondary)
-;;    (global-set-key (kbd "M-v") 'ns-paste-secondary)))
-
-
 (when *is-a-mac*
   (when (display-graphic-p)
-    ;; JetBrains Mono NL (No Ligatures) at Regular weight.
-    ;; NL variant guarantees no ligature substitution regardless of
-    ;; prettify-symbols-mode or composition tables.
+    ;; Fira Code at Regular weight.
     (set-face-attribute 'default        nil :family "Fira Code" :weight 'regular :height 150)
     (set-face-attribute 'fixed-pitch    nil :family "Fira Code" :weight 'regular :height 150)
     (set-face-attribute 'variable-pitch nil :family "Fira Code" :weight 'regular :height 150)
@@ -42,10 +23,12 @@
   ;; Reuse existing frame for files opened externally (Finder, open, drag-drop)
   (setq ns-pop-up-frames nil)
 
-  (defun popup-notification(title msg)
+  (defun popup-notification (title msg)
     (interactive)
-    (ns-do-applescript (concat "display notification \"" msg "\" with title \"" title "\" sound name \"Glass\""))
-  )
+    (let ((q (lambda (s) (replace-regexp-in-string "\"" "#" s))))
+      (ns-do-applescript
+       (format "display notification \"%s\" with title \"%s\" sound name \"Glass\""
+               (funcall q msg) (funcall q title)))))
 
   (defun test-osx-notification()
     (interactive)

@@ -1,15 +1,13 @@
 ;;; init-locales.el --- Locale and encoding config  -*- lexical-binding: t; -*-
 
 (when (fboundp 'set-charset-priority)
-  (set-charset-priority 'unicode))
+  (set-charset-priority 'unicode)
   (set-language-environment 'utf-8)
-  ;;(prefer-coding-system 'utf-8)
   (setq locale-coding-system 'utf-8)
   (setq system-time-locale "C")
   (unless (eq system-type 'windows-nt)
-    (set-selection-coding-system 'utf-8))
+    (set-selection-coding-system 'utf-8)))
 
-(setq system-time-locale "en_US")
 (setq display-time-24hr-format t)
 
 (setq holiday-christian-holidays nil)

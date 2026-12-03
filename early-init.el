@@ -31,9 +31,6 @@
 (push '(menu-bar-lines . 0) default-frame-alist)
 (push '(vertical-scroll-bars) default-frame-alist)
 
-;; --- Prevent expensive frame resizing when loading fonts/UI ---
-(setq frame-inhibit-implied-resize t)
-
 ;; --- Package system (paired with init.el) ---
 ;; Activate installed packages via Emacs' built-in startup activation and the
 ;; `package-quickstart' cache -- no manual `package-initialize' (a second call

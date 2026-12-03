@@ -36,12 +36,11 @@
 
 (add-hook 'Buffer-menu-mode-hook #'hl-line-mode)
 (add-hook 'shell-mode-hook #'compilation-shell-minor-mode)
-(add-hook 'shell-mode-hook #'ansi-color-for-comint-mode-on)
 
 (defun remove-shell-wrong-sequences (string)
   (save-excursion
     (goto-char (point-min))
-    (while (re-search-forward "\\[0G\\|\\]2;" nil t)
+    (while (re-search-forward "\\[0G\\|\\]2;" nil t)
       (replace-match "\n"))
     (goto-char (point-min))
     ))
@@ -60,11 +59,6 @@
 (setq ediff-diff-options "-w")
 (setq ediff-split-window-function 'split-window-horizontally)
 (setq ediff-window-setup-function 'ediff-setup-windows-plain)
-
-;; (when (require 'so-long nil :noerror)
-;;    (global-so-long-mode 1)
-;;    (add-hook 'compilation-mode-hook 'so-long-minor-mode)
-;;    )
 
 (require 'ansi-color)
 (defun colorize-compilation-buffer ()

@@ -20,12 +20,10 @@
 (display-time-mode 1)
 
 
-(defun popup-appt-msg(min-to-app new-time appt-msg)
-  (interactive)
+(defun popup-appt-msg (min-to-app new-time appt-msg)
   (select-frame-set-input-focus (selected-frame))
   (if (functionp 'popup-notification)
-      (popup-notification "GTD" appt-msg))
-)
+      (popup-notification "GTD" appt-msg)))
 (setq appt-disp-window-function (function popup-appt-msg))
 
 
@@ -136,21 +134,16 @@ Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
   :defer t
   :hook (org-mode . (lambda ()(add-hook 'before-save-hook 'org-agenda-to-appt t t)))
   :config
-  (setq org-clock-into-drawer nil)
   (setq org-clock-clocktable-default-properties '(:maxlevel 5 :scope file :block today :indent t :link t))
   (setq org-clock-into-drawer nil)
   (setq org-startup-indented t)
   (setq org-clock-persist 'history)
   (org-clock-persistence-insinuate) ;; Resume clocking tasks when emacs is restarted
   (setq org-clock-persist-query-resume nil) ;; Do not prompt to resume an active clock
-  (defun my-after-load-org ()  (add-to-list 'org-modules 'org-timer))
   (defun my-org-capture () (interactive) (org-capture  "t" "t"))
-  (advice-add 'remember :override #'my-org-capture)
-  (eval-after-load "org" '(my-after-load-org))
   (setq org-timer-default-timer 25)
 
-  (setq org-clock-clocktable-default-properties '(:maxlevel 5 :scope file :block today :indent t :link t))
-  (add-to-list 'auto-mode-alist '("\\.\\(org\\ |org_archive\\|txt\\)$" . org-mode))
+  (add-to-list 'auto-mode-alist '("\\.\\(org\\|org_archive\\|txt\\)$" . org-mode))
   (add-hook 'org-clock-in-hook #'my-pomodoro--clock-in)
   (add-hook 'org-clock-out-hook #'my-pomodoro--clock-out)
   (add-hook 'org-timer-done-hook #'my-pomodoro--finish)
@@ -158,20 +151,18 @@ Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
   (add-hook 'org-finalize-agenda-hook 'org-agenda-to-appt)
   (advice-add 'org-clocktable-indent-string :override #'my-org-clocktable-indent-string)
   (global-set-key (kbd "<f2>") 'my-org-capture)
-  (global-set-key (kbd "S-<f2>") 'my-capture-file)
   (global-set-key (kbd "C-c m") 'my-meeting-increment-today-count)
   (define-key org-mode-map (kbd "M-.") 'nf/link-to-headline)
-  :bind (("C-c l" . 'org-store-link)
-	 ("C-c a" . 'org-agenda)
-         ("C-c c" . 'my-org-capture)
-         ("C-c r" . 'remember)))
+  :bind (("C-c l" . org-store-link)
+	 ("C-c a" . org-agenda)
+         ("C-c c" . my-org-capture)
+         ("C-c r" . my-org-capture)))
 
-(add-hook 'org-mode-hook 'auto-save-visited-mode)
+(auto-save-visited-mode 1)
 
 (setq org-agenda-prefix-format
       (quote
        ((agenda . "%-14c%?-14t% s")
-        (timeline . "% s")
         (todo . "%-14:c")
         (tags . "%-14:c")
 	(tags-todo "[ ] %T: ")
@@ -214,13 +205,12 @@ Presentation mode silences countdowns; clocked tasks use the Pomodoro popup."
 (setq org-capture-templates
  '(("t" "Todo" entry (file+headline "" "Tasks")
     "* TODO %x \n  %i\n  %a\n\n")
- '("r" "Reminder" entry (file+headline "" "Reminders")
+   ("r" "Reminder" entry (file+headline "" "Reminders")
     "* %?\n  %i\n  %a\n\n")
- '("b" "Bookmark" entry (file+headline "" "Bookmarks")
+   ("b" "Bookmark" entry (file+headline "" "Bookmarks")
     "* TODO %?\n  %i\n  %a\n\n")
- '("f" "Reference" entry (file+headline "" "Reference")
-    "* TODO %?\n  %i\n  %a\n\n"))
-)
+   ("f" "Reference" entry (file+headline "" "Reference")
+    "* TODO %?\n  %i\n  %a\n\n")))
 
 (defun my-org-get-clock-segment-timestamps (line)
   "Return (T1 T2) timestamps from LINE, or nil if LINE is not a CLOCK range."
@@ -482,7 +472,6 @@ MEETINGS-DELTA and POMODOROS-DELTA are integers added to the current counts."
          ;; Dailies
          ("C-c n j" . org-roam-dailies-capture-today))
   :config
-  (setq org-roam-index-file "org-roam-note-index.org")
   (setq org-roam-node-display-template (concat "${title:*} " (propertize "${tags:16}" 'face 'org-tag)))
   (org-roam-db-autosync-mode)
   (setq org-roam-capture-templates
@@ -514,13 +503,10 @@ nothing happens."
     (if compile-on-save-mode
     (progn  (make-local-variable 'after-save-hook)
         (add-hook 'after-save-hook 'compile-on-save-start nil t))
-      (kill-local-variable 'after-save-hook)))
+      (remove-hook 'after-save-hook 'compile-on-save-start t)))
 
-(defun useful()
-  (interactive)
-  (org-roam-capture))
 
-(defun delete-existed-file(filename)
+(defun delete-file-if-exists (filename)
   (when (file-exists-p filename) (delete-file filename)))
 
 ;; Credentials read from ~/.authinfo(.gpg):
@@ -560,22 +546,18 @@ Credentials read from ~/.authinfo (netrc format)."
 
 (defun mobile-gtd-read()
   (interactive)
-  (setq tmp-file (mobile-gtd-tmp-file))
-  (delete-existed-file tmp-file)
-  (download-webdav-file tmp-file)
-  (if (file-exists-p tmp-file)
-      (find-file tmp-file)
-    (message "Warning: tmp file %s does not exist, download may have failed" tmp-file)))
+  (let ((tmp-file (mobile-gtd-tmp-file)))
+    (delete-file-if-exists tmp-file)
+    (download-webdav-file tmp-file)
+    (if (file-exists-p tmp-file)
+        (find-file tmp-file)
+      (message "Warning: tmp file %s does not exist, download may have failed" tmp-file))))
 
 (defun mobile-gtd-push()
   (interactive)
-  (setq tmp-file (mobile-gtd-tmp-file))
-  (upload-webdav-file tmp-file))
+  (let ((tmp-file (mobile-gtd-tmp-file)))
+    (upload-webdav-file tmp-file)))
 
 
-;; (use-package javelin
-;;   :ensure t
-;;   :config
-;;   (global-javelin-minor-mode 1))
 
 (provide 'init-authoring)

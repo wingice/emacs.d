@@ -18,8 +18,6 @@
 ;; macOS: Hammerspoon rewrites the Lenovo Menu key to <f13> when Emacs is
 ;; frontmost — see ~/.hammerspoon/init.lua and the comment in init-osx.el.
 (global-set-key (kbd "<f13>") 'buffer-menu)
-(global-set-key (kbd "M-p")    'consult-projectile)
-(global-set-key (kbd "M-j")    'fd-name-dired)
 (global-set-key (kbd "<home>") 'move-beginning-of-line)
 (global-set-key (kbd "<end>")  'move-end-of-line)
 ;;(add-hook 'dired-after-readin-hook 'hl-line-mode)
@@ -39,18 +37,13 @@
            (list (region-beginning) (region-end))
          (list (line-beginning-position) (line-beginning-position 2)))))
 
-(global-set-key "\C-w" 'clipboard-kill-region)
-(global-set-key "\M-w" 'clipboard-kill-ring-save)
-(global-set-key "\C-y" 'clipboard-yank)
-
-
 (defun next-code-buffer ()
   (interactive)
   (let (( bread-crumb (buffer-name) ))
     (bs-cycle-next)
     (while
         (and
-         (string-match-p "^\*" (buffer-name))
+         (string-match-p "^\\*" (buffer-name))
          (not ( equal bread-crumb (buffer-name) )) )
       (next-buffer))))
 
@@ -60,7 +53,7 @@
     (bs-cycle-previous)
     (while
         (and
-         (string-match-p "^\*" (buffer-name))
+         (string-match-p "^\\*" (buffer-name))
          (not ( equal bread-crumb (buffer-name) )) )
       (previous-buffer))))
 
